@@ -1,11 +1,12 @@
 import os
 import streamlit as st
 from dotenv import load_dotenv
+
 from user_login_info import *
 from vector_database import *
 from constants import *
+from llm_chat import *
 
-import google.generativeai as genai
 import soundfile as sf
 import whisper
 
@@ -89,36 +90,43 @@ class UI:
 
     def chat_ui(self):
         
+        if "llm_chat_manager" not in st.session_state:
+            st.session_state["llm_chat_manager"] = LLMChat(st.session_state['username'])
+
         self.add_header()
         st.sidebar.text(f"Logged in as: {st.session_state['username']}")
-        st.title("Go ahead, ask me anything (quite ambitious at the moment)")
 
-        uploaded_files = st.file_uploader("Upload PDF(s)", accept_multiple_files=True)
+        uploaded_files = st.sidebar.file_uploader("Supported file types: 📄, 🖼️, 🎵", accept_multiple_files=True)
         
-        if st.button("Process PDFs"):
+        if st.sidebar.button("Process Files"):
             st.session_state["vb_manager"].create_vector_database(uploaded_files)
-            st.success("PDFs processed and vector store created!")
+            st.sidebar.success("PDFs processed and vector store created!")
             st.session_state["pdfs"] = True
             
-        query = st.text_input("Enter your query:")
+        # Initialize chat history
+        if "messages" not in st.session_state:
+            st.session_state.messages = []
 
-        matches = []
-        if(query):
-            matches = st.session_state["vb_manager"].query_vector_database(query)
+        # Display chat messages from history on app rerun
+        for message in st.session_state.messages:
+            with st.chat_message(message["role"]):
+                st.markdown(message["content"])
 
-            context = ""
-            
-            for i, (doc, score) in enumerate(matches, start=1):
-                
-                context += f"\n{i}. "
-                context += doc.page_content
-                
-            prompt = llm_context_query_template.format(context = context,
-                                                       query = query)
+        # Accept user input
+        if query := st.chat_input("Ask me anything, very ambitious at the moment"):
+            # Add user message to chat history
+            st.session_state.messages.append({"role": "user", "content": query})
 
-            response = st.session_state["llm_model"].generate_content(prompt)
-            st.write("**Response:**")
-            st.write(response.text)
+            # Display user message in chat message container
+            with st.chat_message("user"):
+                st.markdown(query)
+
+            # Display assistant response in chat message container
+            with st.chat_message("assistant"):
+                response = st.write_stream(st.session_state["llm_chat_manager"].response_generator(query))
+
+            # Add assistant response to chat history
+            st.session_state.messages.append({"role": "assistant", "content": response})
 
     def run(self):
 

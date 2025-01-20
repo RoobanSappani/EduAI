@@ -41,12 +41,10 @@ class HTROCR:
         creds = service_account.Credentials.from_service_account_info(creds_dict)
         self.client = vision.ImageAnnotatorClient(credentials = creds)
 
-        if "llm_model" in st.session_state:
-            self.llm_model = st.session_state["llm_model"]
-
-        else:
-            genai.configure(api_key=os.getenv("google_gemini_api_key"))
-            self.llm_model = genai.GenerativeModel("gemini-1.5-flash")
+        genai.configure(api_key=os.getenv("google_gemini_api_key"))
+        self.llm_model = genai.GenerativeModel(model_name = "gemini-1.5-flash",
+                                               system_instruction="""You are an OCR output text correcter. 
+                                                              Your job is to correc the text given as an output from another OCR model.""")
 
         self.verbose = verbose
     

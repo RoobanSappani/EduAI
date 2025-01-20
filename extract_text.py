@@ -59,6 +59,8 @@ class ExtractText:
         line_images_bytes =  self.image_processor.run(img)
 
         line_texts = []
+        print(f"Found {len(line_images_bytes)} lines...")
+        
         for img_bytes in line_images_bytes:
 
             line_text = self.htr_ocr_manager.run(img_bytes)
