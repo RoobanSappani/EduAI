@@ -38,6 +38,8 @@ def main():
     init_session()
     print("this is a test message")
 
+    st.session_state["logged_in"] = True
+    st.session_state["username"] = "tester1"
     st.session_state["ui_manager"].run()
     # ui_manager
 

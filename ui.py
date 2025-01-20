@@ -3,8 +3,11 @@ import streamlit as st
 from dotenv import load_dotenv
 from user_login_info import *
 from vector_database import *
+from constants import *
 
 import google.generativeai as genai
+import soundfile as sf
+import whisper
 
 class UI:
 
@@ -90,10 +93,10 @@ class UI:
         st.sidebar.text(f"Logged in as: {st.session_state['username']}")
         st.title("Go ahead, ask me anything (quite ambitious at the moment)")
 
-        uploaded_files = st.file_uploader("Upload PDF(s)", type="pdf", accept_multiple_files=True)
+        uploaded_files = st.file_uploader("Upload PDF(s)", accept_multiple_files=True)
         
         if st.button("Process PDFs"):
-            st.session_state["vb_manager"].process_pdfs(uploaded_files)
+            st.session_state["vb_manager"].create_vector_database(uploaded_files)
             st.success("PDFs processed and vector store created!")
             st.session_state["pdfs"] = True
             
@@ -118,9 +121,6 @@ class UI:
             st.write(response.text)
 
     def run(self):
-
-        # Page setup
-        # st.set_page_config(page_title="Login/Signup System", layout="centered")
 
         # Page navigation
         if "page" not in st.session_state:

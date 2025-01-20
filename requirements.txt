@@ -12,3 +12,5 @@ supabase
 pymupdf
 opencv-python-headless
 google-cloud-vision
+openai-whisper
+soundfile
