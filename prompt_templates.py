@@ -7,10 +7,12 @@ If you feel even slightly hesitant and feel you need more knowledge, answer the 
 query: {query}
 Answer: """
 
-llm_context_query_template = """Based on the given context, answer the given query. 
-If you feel the given context is not sufficient or not accurate, 
-do not refer to the context and use your own knowledge to answer the question. 
+llm_context_query_template = """You are a chatbot and your task is to help students with their studies.
+Given a piece of the materials they are studying (context), answer their questions (query)
+If you feel the given materials are not sufficient or not accurate, then use your own knowledge to answer the queries. 
 Strictly answer the question directly without any starting phrases like "Based on the given text..." or "Based on the provided text".
+
+Chat history: {chat_history}
 
 context: {context}, query: {query}
 Answer: """

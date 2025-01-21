@@ -13,7 +13,7 @@ from prompt_templates import *
 
 class LLMChat:
 
-    def __init__(self, username):
+    def __init__(self, username, chat_history_window_n = 5):
         
         if "supabase_client" not in st.session_state:
             self.supabase_client = get_supabase_client()
@@ -32,6 +32,7 @@ class LLMChat:
                 history=self.history
             )
         
+        self.chat_history_window_n = chat_history_window_n
 
     def download_history(self):
 
@@ -77,9 +78,12 @@ class LLMChat:
             
             context += f"\n{i}. "
             context += doc.page_content
-            
+
+        chat_history = [str(chat) for chat in self.history[-self.chat_history_window_n:]]
+
         prompt = llm_context_query_template.format(context = context,
-                                                    query = query)
+                                                    query = query,
+                                                    chat_history = chat_history)
         
         # response = st.session_state["llm_model"].generate_content(prompt).text
         response = self.chat.send_message(prompt).text

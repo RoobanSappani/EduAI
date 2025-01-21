@@ -3,6 +3,7 @@ from tqdm import tqdm
 
 import fitz
 from PyPDF2 import PdfReader
+from pptx import Presentation
 
 from PIL import Image
 
@@ -13,6 +14,8 @@ from htr_ocr import *
 from utils import *
 from constants import *
 from process_image import *
+
+import glob
 
 class ExtractText:
 
@@ -25,7 +28,8 @@ class ExtractText:
         self.all_texts = {
             "image" : {},
             "pdf" : {},
-            "audio" : {}
+            "audio" : {},
+            "ppt": {}
         }
         self.verbose = verbose
 
@@ -52,6 +56,17 @@ class ExtractText:
         self.images = images
         return images
     
+    def extract_text_from_ppt(self, file):
+        
+        text = ""
+        prs = Presentation(file)
+        for slide in prs.slides:
+            for shape in slide.shapes:
+                if hasattr(shape, "text"):
+                    text += shape.text
+
+        return text
+
     def extract_text_from_img(self, img):
 
         if(self.verbose): print("Extracting text from images...")
@@ -119,6 +134,9 @@ class ExtractText:
 
             if(file_type == "audio"):
                 text = self.extract_text_from_audio(file)
+
+            if(file_type == "ppt"):
+                text = self.extract_text_from_ppt(file)
 
             self.all_texts[file_type][file.name] = text
 

@@ -17,6 +17,9 @@ FILE_TYPE_MAPPINGS = {
     "wav" : "audio",
 
     "pdf" : "pdf",
-    "txt" : "text"
+    "txt" : "text",
+
+    "ppt" : "ppt",
+    "pptx": "ppt"
     
 }
